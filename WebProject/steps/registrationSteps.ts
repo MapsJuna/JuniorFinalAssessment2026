@@ -1,0 +1,168 @@
+
+import { Given, When, Then } from "@cucumber/cucumber";
+import { CustomWorld } from "../utils/world";
+import { LoginPage } from "../pages/LoginPage";
+import { RegistrationPage } from "../pages/RegistrationPage";
+import { generateUserData } from "../testData/userData";
+import { AdminUsersPage } from "../pages/AdminUsersPage";
+
+Given("the user opens the website and navigates to registration", async function (this: CustomWorld) {
+
+    await this.page.goto("https://ndosisimplifiedautomation.vercel.app/");
+
+    const loginPage = new LoginPage(this.page);
+
+    await loginPage.clickOpenLogin();
+
+    await loginPage.clickSignUpHere();
+
+});
+
+
+When("the user enters unique registration details", async function (this: CustomWorld) {
+
+        this.userData = generateUserData();
+
+        const registrationPage = new RegistrationPage(this.page);
+
+        console.log("Current URL:", this.page.url());
+
+        console.log("First name field count:", await registrationPage.firstNameField.count());
+
+        console.log("First name field visible:", await registrationPage.firstNameField.isVisible());
+
+        console.log("Entering first name...");
+        await registrationPage.enterFirstName(this.userData.firstName);
+
+        console.log("Entering last name...");
+        await registrationPage.enterLastName(this.userData.lastName);
+
+        console.log("Entering email...");
+        await registrationPage.enterEmail(this.userData.email);
+
+        console.log("Entering password...");
+        await registrationPage.enterPassword(this.userData.password);
+
+        console.log("Confirming password...");
+        await registrationPage.enterConfirmPassword(this.userData.password);
+
+        console.log("Registration details entered successfully.");
+
+    });
+
+When("the user selects the Do Not Use group", async function (this: CustomWorld) {
+
+    const registrationPage = new RegistrationPage(this.page);
+
+    console.log(
+        "Do Not Use group:",
+        await registrationPage.isGroupAvailable("Do Not Use (2026)")
+    );
+
+    await registrationPage.selectGroup("Do Not Use (2026)");
+
+});
+
+When("the user clicks the create account button", async function (this: CustomWorld) {
+
+    const registrationPage = new RegistrationPage(this.page);
+
+    await registrationPage.clickCreateAccount();
+
+});
+
+Then("the user should be redirected to the login screen", async function (this: CustomWorld) {
+
+    const loginPage = new LoginPage(this.page);
+
+    const loginScreenDisplayed = await loginPage.emailField.isVisible();
+
+    if (!loginScreenDisplayed) {
+        throw new Error("Registration did not redirect to the login screen");
+    }
+
+
+});
+
+When("the admin logs in", async function (this: CustomWorld) {
+
+    const loginPage = new LoginPage(this.page);
+
+    await loginPage.enterEmail("ngwanak@gmail.com");
+
+    await loginPage.enterPassword("Mets@cool");
+
+    await loginPage.clickLogin();
+
+});
+
+When("the admin opens the Menu", async function (this: CustomWorld) {
+
+    const adminUsersPage = new AdminUsersPage(this.page);
+
+    await adminUsersPage.clickMenu();
+
+});
+
+When("the admin opens Admin Panel", async function (this: CustomWorld) {
+
+    const adminUsersPage = new AdminUsersPage(this.page);
+
+    await adminUsersPage.clickAdminPanel();
+
+});
+
+When("the admin opens Users", async function (this: CustomWorld) {
+
+    const adminUsersPage = new AdminUsersPage(this.page);
+
+    await adminUsersPage.clickUsers();
+
+});
+
+When("the admin searches for the newly registered user", async function (this: CustomWorld) {
+
+    const adminUsersPage = new AdminUsersPage(this.page);
+
+    await adminUsersPage.searchUser(this.userData.email);
+
+});
+
+Then("the newly registered user should appear in the table", async function (this: CustomWorld) {
+
+    const adminUsersPage = new AdminUsersPage(this.page);
+
+    await adminUsersPage.findUserRow(this.userData.email);
+
+    await adminUsersPage.verifyUserExists();
+
+});
+
+When("the admin activates the newly registered user", async function (this: CustomWorld) {
+
+    const adminUsersPage = new AdminUsersPage(this.page);
+
+    await adminUsersPage.activateUser(this.userData.email);
+
+});
+
+
+Then("the newly registered user should be active", async function (this: CustomWorld) {
+
+    const adminUsersPage = new AdminUsersPage(this.page);
+
+    await adminUsersPage.findUserRow(this.userData.email);
+
+    await adminUsersPage.verifyUserIsActive();
+
+});
+
+When("the admin promotes the newly registered user to Admin", async function (this: CustomWorld) {
+    const adminUsersPage = new AdminUsersPage(this.page);
+    await adminUsersPage.promoteUserToAdmin(this.userData.email);
+});
+
+Then("the newly registered user should have the Admin role", async function (this: CustomWorld) {
+    const adminUsersPage = new AdminUsersPage(this.page);
+    await adminUsersPage.verifyUserIsAdmin(this.userData.email);
+});

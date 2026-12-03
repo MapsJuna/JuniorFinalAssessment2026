@@ -1,0 +1,22 @@
+{
+  "name": "webproject",
+  "version": "1.0.0",
+  "description": "Web Application Development and Testing.",
+  "main": "index.js",
+  "scripts": {
+    "test": "cucumber-js --config runner/cucumber.js",
+    "test:headed": "cucumber-js --config runner/cucumber.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "playwright": "^1.65.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}

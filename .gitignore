@@ -1,0 +1,14 @@
+# Ignore private configuration files
+config.properties
+
+# Ignore passwords and local environment files
+.env
+.env.*
+
+# Ignore Maven build files
+**/target/
+
+# Ignore IntelliJ files
+.idea/
+*.iml
+**/node_modules/
