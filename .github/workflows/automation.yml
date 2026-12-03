@@ -1,0 +1,59 @@
+
+name: Junior Final Assessment Automation
+
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 22 * * *'
+
+jobs:
+  web-tests:
+    name: WebProject Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: WebProject/package-lock.json
+
+      - name: Install WebProject dependencies
+        working-directory: WebProject
+        run: npm ci
+
+      - name: Install Playwright browsers
+        working-directory: WebProject
+        run: npx playwright install --with-deps chromium
+
+      - name: Run WebProject tests
+        working-directory: WebProject
+        run: npm test
+
+  api-tests:
+    name: APIProject Tests
+    runs-on: ubuntu-latest
+
+    env:
+      ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Run APIProject tests
+        working-directory: APIProject
+        run: mvn -B test

@@ -1,11 +1,16 @@
+
 import { chromium, type Browser } from "playwright";
-
-
 
 export class BrowserFactory {
 
-
     static async startBrowser(browserChoice: string): Promise<Browser> {
+
+        // GitHub Actions runs with CI=true
+        if (process.env.CI === "true") {
+            return await chromium.launch({
+                headless: true
+            });
+        }
 
         let browser: Browser;
 
@@ -33,5 +38,4 @@ export class BrowserFactory {
 
         return browser;
     }
-
 }

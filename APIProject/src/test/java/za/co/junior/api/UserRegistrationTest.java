@@ -19,19 +19,21 @@ public class UserRegistrationTest {
         // Load admin login details
         Properties config = new Properties();
 
-        try (FileInputStream input = new FileInputStream("config.properties")) {
-            config.load(input);
-        } catch (IOException e) {
-            throw new RuntimeException("Could not load config.properties", e);
+        String adminEmail = System.getenv("ADMIN_EMAIL");
+        String adminPassword = System.getenv("ADMIN_PASSWORD");
+
+// If environment variables are not available, use config.properties
+        if (adminEmail == null || adminPassword == null) {
+
+            try (FileInputStream input = new FileInputStream("config.properties")) {
+                config.load(input);
+            } catch (IOException e) {
+                throw new RuntimeException("Could not load config.properties", e);
+            }
+
+            adminEmail = config.getProperty("admin.email");
+            adminPassword = config.getProperty("admin.password");
         }
-
-// Read admin credentials
-        String adminEmail = config.getProperty("admin.email");
-        String adminPassword = config.getProperty("admin.password");
-
-        Assert.assertNotNull(adminEmail, "Admin email is missing");
-        Assert.assertNotNull(adminPassword, "Admin password is missing");
-
         // Generate a unique email address
         String email = "junior.api." + System.currentTimeMillis() + "@gmail.com";
 
