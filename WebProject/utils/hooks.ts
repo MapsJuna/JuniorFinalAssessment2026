@@ -22,13 +22,20 @@ Before(async function (this: CustomWorld) {
         );
     });
 
-    this.page.on("response", response => {
+    this.page.on("response", async response => {
         if (response.status() >= 400) {
             console.log(
                 "FAILED RESPONSE:",
                 response.status(),
                 response.url()
             );
+
+            if (response.url().includes("/APIDEV/login")) {
+                console.log(
+                    "LOGIN ERROR MESSAGE:",
+                    await response.text()
+                );
+            }
         }
     });
 
