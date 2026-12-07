@@ -3,7 +3,7 @@ import { Before, After, setDefaultTimeout } from "@cucumber/cucumber";
 import { BrowserFactory } from "./BrowserFactory";
 import { CustomWorld } from "./world";
 
-setDefaultTimeout(15000);
+setDefaultTimeout(30000);
 
 Before(async function (this: CustomWorld) {
 

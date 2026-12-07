@@ -17,7 +17,7 @@ export class LoginPage {
 
     async clickLogin() {
         await this.loginButton.click();
-        await this.page.waitForTimeout(2000);
+        await this.page.waitForLoadState("domcontentloaded");
     }
 
     async clickSignUpHere() {
@@ -49,7 +49,7 @@ export class LoginPage {
 
         this.emailField = this.page.getByPlaceholder("Email");
 
-        this.passwordField = this.page.getByPlaceholder("Password");
+        this.passwordField = this.page.locator("#login-password");
 
         this.loginButton = this.page.locator("#login-submit");
 
