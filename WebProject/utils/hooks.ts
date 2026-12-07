@@ -13,6 +13,25 @@ Before(async function (this: CustomWorld) {
 
     this.page = await this.context.newPage();
 
+    this.page.on("requestfailed", request => {
+        console.log(
+            "FAILED REQUEST:",
+            request.method(),
+            request.url(),
+            request.failure()?.errorText
+        );
+    });
+
+    this.page.on("response", response => {
+        if (response.status() >= 400) {
+            console.log(
+                "FAILED RESPONSE:",
+                response.status(),
+                response.url()
+            );
+        }
+    });
+
 });
 
 After(async function (this: CustomWorld) {
