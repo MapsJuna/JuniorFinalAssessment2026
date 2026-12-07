@@ -94,11 +94,25 @@ When("the admin logs in", async function (this: CustomWorld) {
 
     await loginPage.clickLogin();
 
+    console.log(
+        "Login form still visible:",
+        await loginPage.emailField.isVisible()
+    );
+
+    console.log(
+        "Password field still visible:",
+        await loginPage.passwordField.isVisible()
+    );
+
+    console.log("URL after admin login:", this.page.url());
+
     const welcomeMessage = this.page.getByText(/Welcomeback,/i);
 
     console.log(
         "Welcome message count:",
         await welcomeMessage.count()
+
+
     );
 
     await welcomeMessage.waitFor({
