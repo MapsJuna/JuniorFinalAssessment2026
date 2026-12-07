@@ -94,6 +94,18 @@ When("the admin logs in", async function (this: CustomWorld) {
 
     await loginPage.clickLogin();
 
+    const welcomeMessage = this.page.getByText(/Welcomeback,/i);
+
+    console.log(
+        "Welcome message count:",
+        await welcomeMessage.count()
+    );
+
+    await welcomeMessage.waitFor({
+        state: "visible",
+        timeout: 10000
+    });
+
 });
 
 When("the admin opens the Menu", async function (this: CustomWorld) {
