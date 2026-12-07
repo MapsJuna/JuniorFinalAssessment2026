@@ -15,7 +15,14 @@ export class HomePage {
     }
 
     async isDashboardDisplayed() {
-
-        return await this.welcomeMessage.isVisible();
+        try {
+            await this.welcomeMessage.waitFor({
+                state: "visible",
+                timeout: 30000
+            });
+            return true;
+        } catch {
+            return false;
+        }
     }
 }
