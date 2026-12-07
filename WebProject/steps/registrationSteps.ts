@@ -95,6 +95,11 @@ When("the admin logs in", async function (this: CustomWorld) {
     await loginPage.clickLogin();
 
     console.log(
+        "Message displayed after login:",
+        await this.page.locator("body").innerText()
+    );
+
+    console.log(
         "Login form still visible:",
         await loginPage.emailField.isVisible()
     );
