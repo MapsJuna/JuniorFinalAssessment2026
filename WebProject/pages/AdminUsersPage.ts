@@ -27,6 +27,25 @@ export class AdminUsersPage {
     }
 
     async clickMenu() {
+        console.log("Current URL:", this.page.url());
+
+        console.log(
+            "Menu button count:",
+            await this.menuButton.count()
+        );
+
+        if (await this.menuButton.count() > 0) {
+            console.log(
+                "Menu button visible:",
+                await this.menuButton.isVisible()
+            );
+
+            console.log(
+                "Menu button enabled:",
+                await this.menuButton.isEnabled()
+            );
+        }
+
         await this.menuButton.click();
     }
 
