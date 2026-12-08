@@ -8,14 +8,21 @@ import { RegistrationPage } from "../pages/RegistrationPage";
 import { generateUserData } from "../testData/userData";
 import { AdminUsersPage } from "../pages/AdminUsersPage";
 
+
 function getAdminCredentials() {
 
-    const configPath = resolve(
-        process.cwd(),
-        "../APIProject/config.properties"
-    );
+    let config = "";
 
-    const config = readFileSync(configPath, "utf-8");
+    // Only read config.properties if environment variables are missing
+    if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) {
+
+        const configPath = resolve(
+            process.cwd(),
+            "../APIProject/config.properties"
+        );
+
+        config = readFileSync(configPath, "utf-8");
+    }
 
     const getValue = (key: string) => {
         const line = config.split(/\r?\n/)
@@ -24,10 +31,14 @@ function getAdminCredentials() {
         return line?.split("=").slice(1).join("=").trim() || "";
     };
 
-    return {
-        email: process.env.ADMIN_EMAIL || getValue("admin.email"),
-        password: process.env.ADMIN_PASSWORD || getValue("admin.password")
-    };
+    const email = process.env.ADMIN_EMAIL || getValue("admin.email");
+    const password = process.env.ADMIN_PASSWORD || getValue("admin.password");
+
+    if (!email || !password) {
+        throw new Error("Admin credentials are missing.");
+    }
+
+    return { email, password };
 }
 
 
