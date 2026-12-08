@@ -133,6 +133,11 @@ When("the admin logs in", async function (this: CustomWorld) {
     const enteredEmail = await loginPage.emailField.inputValue();
     const enteredPassword = await loginPage.passwordField.inputValue();
 
+    console.log("Email locator count:", await loginPage.emailField.count());
+    console.log("Email field ID:", await loginPage.emailField.getAttribute("id"));
+    console.log("Email field name:", await loginPage.emailField.getAttribute("name"));
+    console.log("Email field type:", await loginPage.emailField.getAttribute("type"));
+
     console.log("Email exact match:", enteredEmail === admin.email);
 
     console.log(
