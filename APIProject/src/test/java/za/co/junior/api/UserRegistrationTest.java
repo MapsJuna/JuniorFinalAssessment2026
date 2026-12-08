@@ -58,6 +58,12 @@ public class UserRegistrationTest {
                         .when()
                         .post("/register");
 
+        System.out.println("Registration status: " + response.statusCode());
+
+        System.out.println("Registration content type: " + response.getContentType());
+
+        System.out.println("Registration response: " + response.asString());
+
         // Capture the newly registered user's ID
         String userId = response.jsonPath().getString("data.id");
 
