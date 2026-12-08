@@ -123,13 +123,30 @@ Then("the user should be redirected to the login screen", async function (this: 
 });
 
 
+
 When("the admin logs in", async function (this: CustomWorld) {
 
     const loginPage = new LoginPage(this.page);
     const admin = getAdminCredentials();
 
     await loginPage.enterEmail(admin.email);
+
+    console.log(
+        "EMAIL AFTER ENTERING EMAIL:",
+        await loginPage.emailField.inputValue()
+    );
+
     await loginPage.enterPassword(admin.password);
+
+    console.log(
+        "EMAIL AFTER ENTERING PASSWORD:",
+        await loginPage.emailField.inputValue()
+    );
+
+    console.log(
+        "PASSWORD MATCH:",
+        (await loginPage.passwordField.inputValue()) === admin.password
+    );
 
     await loginPage.clickLogin();
 
@@ -141,6 +158,7 @@ When("the admin logs in", async function (this: CustomWorld) {
     });
 
 });
+
 
 
 When("the admin opens the Menu", async function (this: CustomWorld) {
