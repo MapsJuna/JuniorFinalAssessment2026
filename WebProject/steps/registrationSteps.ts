@@ -129,25 +129,14 @@ When("the admin logs in", async function (this: CustomWorld) {
     const loginPage = new LoginPage(this.page);
     const admin = getAdminCredentials();
 
+    await loginPage.enterPassword(admin.password);
+
     await loginPage.enterEmail(admin.email);
 
     console.log(
-        "EMAIL AFTER ENTERING EMAIL:",
-        await loginPage.emailField.inputValue()
+        "ADMIN EMAIL MATCH:",
+        (await loginPage.emailField.inputValue()) === admin.email
     );
-
-    await loginPage.enterPassword(admin.password);
-
-    console.log(
-        "EMAIL AFTER ENTERING PASSWORD:",
-        await loginPage.emailField.inputValue()
-    );
-
-    console.log(
-        "PASSWORD MATCH:",
-        (await loginPage.passwordField.inputValue()) === admin.password
-    );
-
     await loginPage.clickLogin();
 
     const welcomeMessage = this.page.getByText(/Welcomeback,/i);
@@ -158,7 +147,6 @@ When("the admin logs in", async function (this: CustomWorld) {
     });
 
 });
-
 
 
 When("the admin opens the Menu", async function (this: CustomWorld) {
