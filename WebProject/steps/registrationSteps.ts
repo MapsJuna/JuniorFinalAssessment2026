@@ -128,7 +128,17 @@ When("the admin logs in", async function (this: CustomWorld) {
 
     await loginPage.enterEmail(admin.email);
 
+    console.log(
+        "Email length immediately after entering email:",
+        (await loginPage.emailField.inputValue()).length
+    );
+
     await loginPage.enterPassword(admin.password);
+
+    console.log(
+        "Email length after entering password:",
+        (await loginPage.emailField.inputValue()).length
+    );
 
     const enteredEmail = await loginPage.emailField.inputValue();
     const enteredPassword = await loginPage.passwordField.inputValue();
