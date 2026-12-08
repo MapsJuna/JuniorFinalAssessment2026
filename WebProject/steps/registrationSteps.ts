@@ -130,12 +130,25 @@ When("the admin logs in", async function (this: CustomWorld) {
 
     await loginPage.enterPassword(admin.password);
 
-    console.log("Email matches:",
-        (await loginPage.emailField.inputValue()) === admin.email);
+    const enteredEmail = await loginPage.emailField.inputValue();
+    const enteredPassword = await loginPage.passwordField.inputValue();
 
-    console.log("Password lengths:",
-        (await loginPage.passwordField.inputValue()).length,
-        admin.password.length);
+    console.log("Email exact match:", enteredEmail === admin.email);
+
+    console.log(
+        "Email match after trimming:",
+        enteredEmail.trim() === admin.email.trim()
+    );
+
+    console.log(
+        "Email match ignoring case:",
+        enteredEmail.trim().toLowerCase() === admin.email.trim().toLowerCase()
+    );
+
+    console.log("Password exact match:", enteredPassword === admin.password);
+
+    console.log("Configured email length:", admin.email.length);
+    console.log("Entered email length:", enteredEmail.length);
 
     await loginPage.clickLogin();
 
