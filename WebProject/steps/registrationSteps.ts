@@ -130,6 +130,13 @@ When("the admin logs in", async function (this: CustomWorld) {
 
     await loginPage.enterPassword(admin.password);
 
+    console.log("Email matches:",
+        (await loginPage.emailField.inputValue()) === admin.email);
+
+    console.log("Password lengths:",
+        (await loginPage.passwordField.inputValue()).length,
+        admin.password.length);
+
     await loginPage.clickLogin();
 
     console.log(
