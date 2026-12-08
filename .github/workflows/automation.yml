@@ -12,6 +12,10 @@ jobs:
     name: WebProject Tests
     runs-on: ubuntu-latest
 
+    env:
+      ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
