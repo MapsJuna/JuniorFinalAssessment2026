@@ -1,10 +1,35 @@
 
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { Given, When, Then } from "@cucumber/cucumber";
 import { CustomWorld } from "../utils/world";
 import { LoginPage } from "../pages/LoginPage";
 import { RegistrationPage } from "../pages/RegistrationPage";
 import { generateUserData } from "../testData/userData";
 import { AdminUsersPage } from "../pages/AdminUsersPage";
+
+function getAdminCredentials() {
+
+    const configPath = resolve(
+        process.cwd(),
+        "../APIProject/config.properties"
+    );
+
+    const config = readFileSync(configPath, "utf-8");
+
+    const getValue = (key: string) => {
+        const line = config.split(/\r?\n/)
+            .find(line => line.trim().startsWith(`${key}=`));
+
+        return line?.split("=").slice(1).join("=").trim() || "";
+    };
+
+    return {
+        email: process.env.ADMIN_EMAIL || getValue("admin.email"),
+        password: process.env.ADMIN_PASSWORD || getValue("admin.password")
+    };
+}
+
 
 Given("the user opens the website and navigates to registration", async function (this: CustomWorld) {
 
@@ -88,9 +113,11 @@ When("the admin logs in", async function (this: CustomWorld) {
 
     const loginPage = new LoginPage(this.page);
 
-    await loginPage.enterEmail("ngwanak@gmail.com");
+    const admin = getAdminCredentials();
 
-    await loginPage.enterPassword("Mets@cool");
+    await loginPage.enterEmail(admin.email);
+
+    await loginPage.enterPassword(admin.password);
 
     await loginPage.clickLogin();
 
