@@ -287,12 +287,12 @@ Then("the newly registered user should have access to the Admin Panel", async fu
 
     await adminUsersPage.clickMenu();
 
-    const adminPanelVisible = await adminUsersPage.adminPanelButton.isVisible();
+    await adminUsersPage.adminPanelButton.waitFor({
+        state: "visible",
+        timeout: 10000
+    });
 
-    if (!adminPanelVisible) {
-        throw new Error("New user does not have access to the Admin Panel");
-
-    }
+    console.log("Admin Panel button is now visible.");
 
     await this.page.screenshot({
         path: "screenshots/04-new-user-admin-access.png",

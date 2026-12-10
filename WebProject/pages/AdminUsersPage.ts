@@ -47,6 +47,8 @@ export class AdminUsersPage {
         }
 
         await this.menuButton.click();
+
+        console.log("Menu button clicked successfully.");
     }
 
     async clickAdminPanel() {
