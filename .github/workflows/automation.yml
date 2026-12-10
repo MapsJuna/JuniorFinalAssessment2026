@@ -38,9 +38,6 @@ jobs:
       - name: Run WebProject tests and generate report
         working-directory: WebProject
         run: npm test
-      - name: Run WebProject tests and generate report
-        working-directory: WebProject
-        run: npm test
 
       - name: Show WebProject test failure details
         if: always()
