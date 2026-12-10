@@ -38,6 +38,10 @@ jobs:
       - name: Run WebProject tests and generate report
         working-directory: WebProject
         run: npm test
+      - name: Generate WebProject Allure report
+        if: always()
+        working-directory: WebProject
+        run: npx allure generate allure-results --clean
 
       - name: Upload WebProject Allure report
         if: always()
