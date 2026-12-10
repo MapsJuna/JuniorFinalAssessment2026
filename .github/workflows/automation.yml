@@ -38,6 +38,42 @@ jobs:
       - name: Run WebProject tests and generate report
         working-directory: WebProject
         run: npm test
+      - name: Run WebProject tests and generate report
+        working-directory: WebProject
+        run: npm test
+
+      - name: Show WebProject test failure details
+        if: always()
+        working-directory: WebProject
+        run: |
+          node -e "
+          const fs = require('fs');
+          const path = require('path');
+          const dir = 'allure-results';
+
+          if (!fs.existsSync(dir)) {
+            console.log('No allure-results folder found.');
+            process.exit(0);
+          }
+
+          const files = fs.readdirSync(dir).filter(f => f.endsWith('-result.json'));
+
+          if (files.length === 0) {
+            console.log('No test result JSON files found.');
+          }
+
+          for (const file of files) {
+            const result = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+            console.log('------------------------------');
+            console.log('TEST:', result.name);
+            console.log('STATUS:', result.status);
+            if (result.statusDetails) {
+              console.log('ERROR:', result.statusDetails.message || 'No error message');
+              console.log('DETAILS:', result.statusDetails.trace || 'No stack trace');
+            }
+          }
+          "
+
       - name: Generate WebProject Allure report
         if: always()
         working-directory: WebProject
