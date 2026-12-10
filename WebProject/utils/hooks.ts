@@ -43,6 +43,11 @@ Before(async function (this: CustomWorld) {
 
 After(async function (this: CustomWorld) {
 
+    await this.page.screenshot({
+        path: "screenshots/admin-login-result.png",
+        fullPage: true
+    });
+
     await this.browser.close();
 
 });

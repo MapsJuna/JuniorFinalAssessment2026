@@ -35,9 +35,17 @@ jobs:
         working-directory: WebProject
         run: npx playwright install --with-deps chromium
 
-      - name: Run WebProject tests
+      - name: Run WebProject tests and generate report
         working-directory: WebProject
         run: npm test
+
+      - name: Upload WebProject Allure report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: WebProject-Allure-Report
+          path: WebProject/allure-report/
+          if-no-files-found: warn
 
   api-tests:
     name: APIProject Tests
@@ -58,6 +66,14 @@ jobs:
           java-version: 21
           cache: maven
 
-      - name: Run APIProject tests
+      - name: Run APIProject tests and generate report
         working-directory: APIProject
-        run: mvn -B test
+        run: mvn -B clean verify
+
+      - name: Upload APIProject Allure report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: APIProject-Allure-Report
+          path: APIProject/target/site/allure-maven-plugin/
+          if-no-files-found: warn

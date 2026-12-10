@@ -4,8 +4,8 @@
   "description": "Web Application Development and Testing.",
   "main": "index.js",
   "scripts": {
-    "test": "cucumber-js --config runner/cucumber.js",
-    "test:headed": "cucumber-js --config runner/cucumber.js"
+    "test": "cucumber-js --config runner/cucumber.js && allure generate allure-results --clean",
+    "test:headed": "cucumber-js --config runner/cucumber.js && allure generate allure-results --clean"
   },
   "keywords": [],
   "author": "",
@@ -13,8 +13,11 @@
   "type": "commonjs",
   "devDependencies": {
     "@cucumber/cucumber": "^13.3.0",
+    "@cucumber/messages": "^35.0.0",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
+    "allure": "^3.34.1",
+    "allure-cucumberjs": "^3.16.0",
     "playwright": "^1.65.1",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"

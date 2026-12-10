@@ -125,6 +125,25 @@ export class AdminUsersPage {
         console.log("Role after promotion:", await roleDropdown.inputValue());
     }
 
+    async clickLogout() {
+        await this.page.getByRole("button", { name: /Back to Website/i }).click();
+
+        console.log("Back to Website clicked.");
+
+        await this.menuButton.click();
+
+        console.log("Menu opened.");
+
+        this.page.once("dialog", async dialog => {
+            console.log("Logout confirmation:", dialog.message());
+            await dialog.accept();
+        });
+
+        await this.page.getByRole("button", { name: "🚪 Logout" }).click();
+
+        console.log("Logout confirmed.");
+    }
+
     async verifyUserIsAdmin(email: string) {
         await this.findUserRow(email);
 

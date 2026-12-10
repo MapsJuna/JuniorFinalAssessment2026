@@ -17,3 +17,8 @@ Feature: User Registration
     Then the newly registered user should be active
     When the admin promotes the newly registered user to Admin
     Then the newly registered user should have the Admin role
+    When the admin logs out
+    And the newly registered user logs in
+    Then the newly registered user should be logged in
+    Then the newly registered user should have access to the Admin Panel
+

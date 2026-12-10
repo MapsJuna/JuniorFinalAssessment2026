@@ -118,9 +118,16 @@ Then("the user should be redirected to the login screen", async function (this: 
 
     if (!loginScreenDisplayed) {
         throw new Error("Registration did not redirect to the login screen");
+
     }
 
+    await this.page.screenshot({
+        path: "screenshots/01-registration-complete.png",
+        fullPage: true
+    });
+
 });
+
 
 
 
@@ -231,4 +238,64 @@ Then("the newly registered user should have the Admin role", async function (thi
 
     await adminUsersPage.verifyUserIsAdmin(this.userData.email);
 
+    await this.page.screenshot({
+        path: "screenshots/02-admin-role-assigned.png",
+        fullPage: true
+    });
+
+});
+
+When("the admin logs out", async function (this: CustomWorld) {
+    const adminUsersPage = new AdminUsersPage(this.page);
+    await adminUsersPage.clickLogout();
+});
+
+When("the newly registered user logs in", async function (this: CustomWorld) {
+    const loginPage = new LoginPage(this.page);
+
+    console.log("Opening login screen...");
+    await loginPage.clickOpenLogin();
+
+    console.log("Waiting for email field...");
+    await loginPage.emailField.waitFor({ state: "visible", timeout: 10000 });
+
+    console.log("Entering new user email...");
+    await loginPage.enterEmail(this.userData.email);
+
+
+    console.log("Entering new user password...");
+    await loginPage.enterPassword(this.userData.password);
+
+    console.log("Clicking login...");
+    await loginPage.clickLogin();
+
+    console.log("New user login button clicked.");
+});
+
+Then("the newly registered user should be logged in", async function (this: CustomWorld) {
+    const welcomeMessage = this.page.getByText(/Welcome\s*back,?\s*Junior/i);
+    await welcomeMessage.waitFor({ state: "visible", timeout: 10000 });
+    await this.page.getByRole("button", { name: "Menu" }).waitFor({ state: "visible", timeout: 10000 });
+    await this.page.screenshot({
+        path: "screenshots/03-new-user-login.png",
+        fullPage: true
+    });
+});
+
+Then("the newly registered user should have access to the Admin Panel", async function (this: CustomWorld) {
+    const adminUsersPage = new AdminUsersPage(this.page);
+
+    await adminUsersPage.clickMenu();
+
+    const adminPanelVisible = await adminUsersPage.adminPanelButton.isVisible();
+
+    if (!adminPanelVisible) {
+        throw new Error("New user does not have access to the Admin Panel");
+
+    }
+
+    await this.page.screenshot({
+        path: "screenshots/04-new-user-admin-access.png",
+        fullPage: true
+    });
 });

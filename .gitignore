@@ -12,3 +12,8 @@ config.properties
 .idea/
 *.iml
 **/node_modules/
+
+# Allure generated files
+**/allure-results/
+**/allure-report/
+APIProject/.allure/

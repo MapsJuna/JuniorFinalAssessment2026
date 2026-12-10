@@ -1,4 +1,3 @@
-
 module.exports = {
     default: {
         requireModule: ["ts-node/register"],
@@ -10,7 +9,11 @@ module.exports = {
             "resources/features/**/*.feature"
         ],
         format: [
-            "progress"
-        ]
+            "progress",
+            "allure-cucumberjs/reporter"
+        ],
+        formatOptions: {
+            resultsDir: "allure-results"
+        }
     }
 };

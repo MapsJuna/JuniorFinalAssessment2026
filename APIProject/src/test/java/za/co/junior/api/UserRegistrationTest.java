@@ -3,10 +3,12 @@ package za.co.junior.api;
 
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
+import io.qameta.allure.Allure;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import static io.restassured.RestAssured.given;
+
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.Properties;
@@ -22,7 +24,7 @@ public class UserRegistrationTest {
         String adminEmail = System.getenv("ADMIN_EMAIL");
         String adminPassword = System.getenv("ADMIN_PASSWORD");
 
-// If environment variables are not available, use config.properties
+        // If environment variables are not available, use config.properties
         if (adminEmail == null || adminPassword == null) {
 
             try (FileInputStream input = new FileInputStream("config.properties")) {
@@ -34,6 +36,11 @@ public class UserRegistrationTest {
             adminEmail = config.getProperty("admin.email");
             adminPassword = config.getProperty("admin.password");
         }
+
+        // Make the credentials effectively final for the Allure steps
+        final String resolvedAdminEmail = adminEmail;
+        final String resolvedAdminPassword = adminPassword;
+
         // Generate a unique email address
         String email = "junior.api." + System.currentTimeMillis() + "@gmail.com";
 
@@ -49,140 +56,157 @@ public class UserRegistrationTest {
                 }
                 """.formatted(email);
 
-        // Send registration request
-        Response response =
-                given()
-                        .baseUri("https://www.ndosiautomation.co.za/APIDEV")
-                        .contentType(ContentType.JSON)
-                        .body(requestBody)
-                        .when()
-                        .post("/register");
+        // STEP 1: Register new user
+        Response response = Allure.step("Register new user", () -> {
 
-        System.out.println("Registration status: " + response.statusCode());
+            Response registrationResponse =
+                    given()
+                            .baseUri("https://www.ndosiautomation.co.za/APIDEV")
+                            .contentType(ContentType.JSON)
+                            .body(requestBody)
+                            .when()
+                            .post("/register");
 
-        System.out.println("Registration content type: " + response.getContentType());
+            Assert.assertEquals(registrationResponse.statusCode(), 201);
 
-        System.out.println("Registration response: " + response.asString());
+            return registrationResponse;
+        });
 
-        // Capture the newly registered user's ID
         String userId = response.jsonPath().getString("data.id");
 
+        System.out.println("Registration status: " + response.statusCode());
+        System.out.println("Registration content type: " + response.getContentType());
+        System.out.println("Registration response: " + response.asString());
         System.out.println("Registered User ID: " + userId);
-
-        // Display response
         System.out.println("Registration Email: " + email);
-        System.out.println("Response Status: " + response.statusCode());
-        System.out.println("Response Body: " + response.asPrettyString());
 
-        // Admin login request
-        String loginBody = """
-        {
-            "email": "%s",
-            "password": "%s"
-        }
-        """.formatted(adminEmail, adminPassword);
+        // STEP 2: Admin login
+        String adminToken = Allure.step("Admin login", () -> {
 
-        Response loginResponse =
-                given()
-                        .baseUri("https://www.ndosiautomation.co.za/APIDEV")
-                        .contentType(ContentType.JSON)
-                        .body(loginBody)
-                        .when()
-                        .post("/login");
+            String loginBody = """
+                    {
+                        "email": "%s",
+                        "password": "%s"
+                    }
+                    """.formatted(resolvedAdminEmail, resolvedAdminPassword);
 
-// Capture admin token
-        String adminToken = loginResponse.jsonPath().getString("data.token");
+            Response loginResponse =
+                    given()
+                            .baseUri("https://www.ndosiautomation.co.za/APIDEV")
+                            .contentType(ContentType.JSON)
+                            .body(loginBody)
+                            .when()
+                            .post("/login");
 
-// Verify admin login
-        Assert.assertEquals(loginResponse.statusCode(), 200);
-        Assert.assertNotNull(adminToken, "Admin token was not returned");
+            Assert.assertEquals(loginResponse.statusCode(), 200);
 
-        System.out.println("Admin login successful");
-        System.out.println("Admin token captured successfully");
+            String token = loginResponse.jsonPath().getString("data.token");
 
-        // Verify registration was successful
-        Assert.assertEquals(response.statusCode(), 201);
+            Assert.assertNotNull(token, "Admin token was not returned");
 
-        // Approve the newly registered user
-        Response approvalResponse =
-                given()
-                        .baseUri("https://www.ndosiautomation.co.za/APIDEV")
-                        .header("Authorization", "Bearer " + adminToken)
-                        .when()
-                        .put("/admin/users/" + userId + "/approve");
+            System.out.println("Admin login successful");
+            System.out.println("Admin token captured successfully");
 
-// Display approval response
+            return token;
+        });
+
+        // STEP 3: Approve newly registered user
+        Response approvalResponse = Allure.step("Approve newly registered user", () -> {
+
+            Response approval =
+                    given()
+                            .baseUri("https://www.ndosiautomation.co.za/APIDEV")
+                            .header("Authorization", "Bearer " + adminToken)
+                            .when()
+                            .put("/admin/users/" + userId + "/approve");
+
+            Assert.assertEquals(approval.statusCode(), 200);
+
+            Assert.assertEquals(
+                    approval.jsonPath().getString("data.approvalStatus"),
+                    "approved"
+            );
+
+            return approval;
+        });
+
         System.out.println("Approval Status: " + approvalResponse.statusCode());
         System.out.println("Approval Response: " + approvalResponse.asPrettyString());
 
-// Verify user approval
-        Assert.assertEquals(approvalResponse.statusCode(), 200);
-        Assert.assertEquals(
-                approvalResponse.jsonPath().getString("data.approvalStatus"),
-                "approved"
-        );
+        // STEP 4: Change user role to Admin
+        Response roleResponse = Allure.step("Change user role to admin", () -> {
 
-        // Change user role to Admin
-        String roleBody = """
-        {
-            "role": "admin"
-        }
-        """;
+            String roleBody = """
+                    {
+                        "role": "admin"
+                    }
+                    """;
 
-        Response roleResponse =
-                given()
-                        .baseUri("https://www.ndosiautomation.co.za/APIDEV")
-                        .header("Authorization", "Bearer " + adminToken)
-                        .contentType(ContentType.JSON)
-                        .body(roleBody)
-                        .when()
-                        .put("/admin/users/" + userId + "/role");
+            Response role =
+                    given()
+                            .baseUri("https://www.ndosiautomation.co.za/APIDEV")
+                            .header("Authorization", "Bearer " + adminToken)
+                            .contentType(ContentType.JSON)
+                            .body(roleBody)
+                            .when()
+                            .put("/admin/users/" + userId + "/role");
 
-// Display role response
+            Assert.assertEquals(role.statusCode(), 200);
+
+            Assert.assertEquals(
+                    role.jsonPath().getString("data.role"),
+                    "admin"
+            );
+
+            return role;
+        });
+
         System.out.println("Role Update Status: " + roleResponse.statusCode());
         System.out.println("Role Update Response: " + roleResponse.asPrettyString());
 
-// Verify role update
-        Assert.assertEquals(roleResponse.statusCode(), 200);
-        Assert.assertEquals(
-                roleResponse.jsonPath().getString("data.role"),
-                "admin"
-        );
-
-        // Login with the newly registered user
+        // STEP 5: Login with newly registered user
         String newUserLoginBody = """
-        {
-            "email": "%s",
-            "password": "SecurePass123@"
-        }
-        """.formatted(email);
+                {
+                    "email": "%s",
+                    "password": "SecurePass123@"
+                }
+                """.formatted(email);
 
-        Response newUserLoginResponse =
-                given()
-                        .baseUri("https://www.ndosiautomation.co.za/APIDEV")
-                        .contentType(ContentType.JSON)
-                        .body(newUserLoginBody)
-                        .when()
-                        .post("/login");
+        Response newUserLoginResponse = Allure.step("Login with newly registered user", () -> {
 
-// Display login response
+            Response login =
+                    given()
+                            .baseUri("https://www.ndosiautomation.co.za/APIDEV")
+                            .contentType(ContentType.JSON)
+                            .body(newUserLoginBody)
+                            .when()
+                            .post("/login");
+
+            Assert.assertEquals(login.statusCode(), 200);
+
+            return login;
+        });
+
         System.out.println("New User Login Status: " + newUserLoginResponse.statusCode());
-        System.out.println("New User Login Response: " + newUserLoginResponse.asPrettyString());
 
-// Verify login and admin role
-        Assert.assertEquals(newUserLoginResponse.statusCode(), 200);
-
-        Assert.assertEquals(
-                newUserLoginResponse.jsonPath().getString("data.user.role"),
-                "admin"
-        );
-
-        Assert.assertEquals(
-                newUserLoginResponse.jsonPath().getString("data.user.approvalStatus"),
-                "approved"
-        );
-
+        // Do not print the complete login response because it contains a JWT token.
         System.out.println("New user login successful");
-        System.out.println("New user role verified as admin");
+
+        // STEP 6: Verify new user's role and approval status
+        Allure.step("Verify new user role and approval status", () -> {
+
+            Assert.assertEquals(
+                    newUserLoginResponse.jsonPath().getString("data.user.role"),
+                    "admin"
+            );
+
+            Assert.assertEquals(
+                    newUserLoginResponse.jsonPath().getString("data.user.approvalStatus"),
+                    "approved"
+            );
+
+            System.out.println("New user role verified as admin");
+            System.out.println("New user approval status verified as approved");
+        });
     }
 }
